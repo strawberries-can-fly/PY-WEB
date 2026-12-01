@@ -9,6 +9,7 @@ class IsChargeur(permissions.BasePermission):
             request.user
             and request.user.is_authenticated
             and request.user.role == "chargeur"
+            and hasattr(request.user, "entreprise")
         )
 
 
@@ -20,6 +21,7 @@ class IsTransporteur(permissions.BasePermission):
             request.user
             and request.user.is_authenticated
             and request.user.role == "transporteur"
+            and hasattr(request.user, "entreprise")
         )
 
 

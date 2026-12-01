@@ -28,3 +28,16 @@
   - Ajout d'une contrainte unique conditionnelle sur les offres acceptées par expédition et de sa migration.
   - Ajout de six tests de régression couvrant ces cas.
 - Vérification finale : 25 tests passent avec `uv run python manage.py test`, `uv run python manage.py check` ne signale aucun problème et `uv run python manage.py makemigrations --check --dry-run` ne détecte aucun écart.
+
+## Entrée 2026-12-01 — Jalon 2 : API REST et sécurisation
+- Outil IA utilisé : Copilot SDK dans VS Code
+- Prompt : « read the pdfs and follow through and finish the work make sure todo evrything as told in the pdfs »
+- Sortie obtenue (résumé) : Ajout de l'API DRF sur les ressources Expedition, Vehicule, Offre et Entreprise, du filtrage/recherche/tri/pagination, de la route imbriquée des offres, des permissions, de l'authentification Token/Session/Basic/JWT et de la documentation README.
+- Travail antérieur conservé : les modèles, leurs validations, la migration conditionnelle des offres acceptées et les pages CRUD du Jalon 1 étaient déjà présents. L'API réutilise `clean()` via `ModelCleanMixin` au lieu de recopier les règles métier.
+- Revue de conformité et corrections : la lecture initiale a révélé que le Jalon 1 ne devait pas être modifié pour recevoir l'API ; l'API reste sur `jalon-2`. La revue de la matrice des droits a corrigé l'accès en lecture aux expéditions/véhicules (tout utilisateur authentifié) et la lecture d'offres par le chargeur propriétaire de l'expédition. Les rôles sans entreprise associée sont refusés à la création au lieu de provoquer une erreur serveur.
+- Écart supplémentaire trouvé pendant la seconde revue du PDF : le champ `Offre.prix` n'acceptait que deux décimales alors que l'atelier exige trois ; passage à trois décimales avec migration `OffresApp.0003_alter_offre_prix` et test API avec un prix à trois décimales.
+- Sécurité : l'entreprise du chargeur/transporteur est déduite du compte authentifié ; les serializers ne permettent pas au client de la remplacer. Les listes d'offres sont limitées selon le rôle et la propriété. Aucun mot de passe de démonstration ni secret de production n'est ajouté au dépôt.
+- Documentation : ajout des endpoints, filtres, pagination, matrice des droits, différence filtre exact/recherche partielle, comparaison Token/JWT et explications APIView/ModelViewSet, PUT/PATCH et validation modèle/serializer dans `README.md`.
+- Tests ajoutés : couverture des statuts 401/403/405, affectation serveur de l'entreprise, validations de véhicules/offres, doublons, endpoint imbriqué, lecture par propriétaire, JWT/renouvellement, pagination et recherche.
+- Vérification après revue : 69 tests passent avec `uv run python manage.py test`; `uv run python manage.py check` ne signale aucun problème et `uv run python manage.py makemigrations --check --dry-run` ne détecte aucun écart.
+- GitHub : PR Jalon 1 vers `main` créée (#1). Le travail API/sécurité est poussé séparément sur `jalon-2` ; la branche `jalon-1` n'est pas modifiée par ce travail.

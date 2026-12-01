@@ -37,6 +37,7 @@ Vehicle filtering/search/ordering: `type_vehicule`, `disponible`, `entreprise`;
 `immatriculation`; `capacite_kg`, `created_at`.
 Offer filtering/ordering: `expedition`, `statut`, `transporteur`;
 `prix`, `delai_jours`, `date_proposition`.
+Offer prices support three decimal places.
 Company filtering/search: `type_entreprise`; `raison_sociale`, `matricule_fiscal`.
 Filtering uses exact field matches (`ville_depart=Sfax` is not a partial,
 case-insensitive match); `search=sfax` uses partial, case-insensitive search
@@ -70,12 +71,26 @@ Companies are read-only so account association and fiscal identity cannot be
 changed through this API. Admin/shell validation can still be checked with
 `Entreprise.full_clean()`.
 
-Automated API checks currently verify: anonymous expedition list -> 401;
-company POST -> 405; carrier expedition POST -> 403; shipper POST -> 201 and
-server-assigned company; invalid vehicle capacity -> 400; valid offer -> 201;
-duplicate offer -> 400; shipper access to offers on its expedition; and
-authenticated cross-company expedition/vehicle reads. Run all checks with
-`uv run python manage.py test`.
+Automated API outcomes (`ExpeditionsApp.test_api`):
+
+| Check | Expected / observed |
+| --- | --- |
+| Filter companies by carrier type | 200; only carriers |
+| Create a company through API | 405 |
+| Create vehicle with zero capacity / invalid company type | 400 |
+| Create offer with zero price/delay | 400 |
+| Create offer as a shipper / create vehicle as carrier without an associated company | 403 |
+| Create offer for unpublished expedition, unavailable/foreign vehicle, or incompatible load | 400 |
+| Create valid offer (3-decimal TND price) | 201; status `proposee` |
+| Submit duplicate offer for same carrier/expedition | 201, then 400 |
+| Read nested offers for own expedition | 200; sorted by price |
+| Anonymous API request / carrier creating expedition | 401 / 403 |
+| Create expedition as shipper | 201; company set from authenticated account |
+| Create expedition with same cities or past date | 400 |
+| Authenticate/refresh JWT | 200 / 200 |
+| Expedition list pagination and exact-filter vs search | page envelope; exact filter is case-sensitive, search is partial/case-insensitive |
+
+Run all checks with `uv run python manage.py test`.
 
 ### API validation and security
 

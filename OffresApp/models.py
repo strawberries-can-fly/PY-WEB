@@ -19,7 +19,7 @@ class Offre(models.Model):
 
     prix = models.DecimalField(
         max_digits=10,
-        decimal_places=2,
+        decimal_places=3,
         validators=[MinValueValidator(Decimal("0.01"), "Le prix doit être supérieur à 0.")],
     )
     delai_jours = models.PositiveIntegerField(
