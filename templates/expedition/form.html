@@ -1,0 +1,19 @@
+{% extends "expedition/base.html" %}
+
+{% block title %}{% if object %}Modifier{% else %}Créer{% endif %} une expédition — TransConnect{% endblock %}
+
+{% block content %}
+<p class="eyebrow">{% if object %}Mettre à jour{% else %}Nouvelle demande{% endif %}</p>
+<section class="panel form-panel">
+    <h1>{% if object %}Modifier{% else %}Créer{% endif %} une expédition</h1>
+    <p class="form-intro">Renseignez les informations du trajet et de la marchandise.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button type="submit">{% if object %}Enregistrer les modifications{% else %}Publier l'expédition{% endif %}</button>
+            <a class="button button-secondary" href="{% url 'expedition:lister' %}">Annuler</a>
+        </div>
+    </form>
+ </section>
+{% endblock %}

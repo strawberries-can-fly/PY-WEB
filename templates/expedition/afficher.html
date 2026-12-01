@@ -1,0 +1,12 @@
+{% extends "expedition/base.html" %}
+
+{% block title %}Bienvenue — TransConnect{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <p class="eyebrow">Bienvenue chez TransConnect</p>
+    <h1>Bonjour, {{ name }} !</h1>
+    <p class="intro">Organisez vos expéditions et suivez vos trajets avec simplicité.</p>
+    <a class="button" href="{% url 'expedition:lister' %}">Voir les expéditions <span aria-hidden="true">→</span></a>
+</section>
+{% endblock %}

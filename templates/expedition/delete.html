@@ -1,0 +1,20 @@
+{% extends "expedition/base.html" %}
+
+{% block title %}Supprimer {{ expedition.reference }} — TransConnect{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <span class="warning-mark" aria-hidden="true">!</span>
+    <p class="eyebrow">Confirmation requise</p>
+    <h1>Supprimer cette expédition ?</h1>
+    <p class="intro">Vous êtes sur le point de supprimer l'expédition <strong>{{ expedition.reference }}</strong>.</p>
+    <p>Cette action supprimera également les offres liées à cette expédition.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button class="button-danger" type="submit">Confirmer la suppression</button>
+            <a class="button button-secondary" href="{% url 'expedition:detail' expedition.pk %}">Garder l'expédition</a>
+        </div>
+    </form>
+ </section>
+{% endblock %}
