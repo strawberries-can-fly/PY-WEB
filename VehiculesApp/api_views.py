@@ -27,11 +27,7 @@ class VehiculeViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if not user.is_authenticated:
             return queryset.none()
-        if getattr(user, "role", None) in ("admin", "administrateur") or user.is_superuser:
-            return queryset
-        if hasattr(user, "entreprise"):
-            return queryset.filter(entreprise=user.entreprise)
-        return queryset.none()
+        return queryset
 
     def perform_create(self, serializer):
         serializer.save(entreprise=self.request.user.entreprise)

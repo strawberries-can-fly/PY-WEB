@@ -34,8 +34,13 @@ class IsOwnerEntrepriseOrAdmin(permissions.BasePermission):
 
         owner_field = getattr(view, "owner_field", "entreprise")
         owner = getattr(obj, owner_field, None)
+        if not hasattr(request.user, "entreprise"):
+            return False
+        company = request.user.entreprise
+        if owner and owner.pk == company.pk:
+            return True
         return bool(
-            owner
-            and hasattr(request.user, "entreprise")
-            and owner.pk == request.user.entreprise.pk
+            request.method in permissions.SAFE_METHODS
+            and getattr(obj, "expedition", None)
+            and obj.expedition.entreprise_id == company.pk
         )

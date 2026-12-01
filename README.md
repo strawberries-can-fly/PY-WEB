@@ -38,6 +38,44 @@ Vehicle filtering/search/ordering: `type_vehicule`, `disponible`, `entreprise`;
 Offer filtering/ordering: `expedition`, `statut`, `transporteur`;
 `prix`, `delai_jours`, `date_proposition`.
 Company filtering/search: `type_entreprise`; `raison_sociale`, `matricule_fiscal`.
+Filtering uses exact field matches (`ville_depart=Sfax` is not a partial,
+case-insensitive match); `search=sfax` uses partial, case-insensitive search
+across the configured search fields. Lists are paginated (5 items per page).
+
+### Access matrix
+
+| Resource | Read | Create | Update/delete |
+| --- | --- | --- | --- |
+| Expeditions | Any authenticated user | Shipper, assigned to their company | Owning shipper or admin |
+| Vehicles | Any authenticated user | Carrier, assigned to their company | Owning carrier or admin |
+| Offers | Admin: all; carrier: own; shipper: offers on own expeditions | Carrier, assigned to their company | Owning carrier or admin |
+| Companies | Any authenticated user | Not exposed | Not exposed |
+
+Authentication methods are JWT (`Bearer`), DRF Token (`Token`), session, and
+Basic. DRF tokens are opaque, stored server-side, and do not expire by default;
+JWTs are signed, self-contained, and use 15-minute access / one-day refresh
+lifetimes. JWT payloads are encoded, not encrypted, so must not contain secrets.
+401 means authentication is missing or invalid; 403 means the authenticated
+user is not permitted to perform the action.
+
+APIView requires explicit handlers for each HTTP method; ModelViewSet supplies
+the standard CRUD actions and the router generates their routes. PUT replaces
+the full resource and rejects missing required fields, while PATCH validates
+only supplied fields. Model field validators and model `clean()` rules are
+reused through `ModelCleanMixin`; API-only expedition checks (past dates and
+identical cities) live in its serializer. Django forms/admin call `full_clean()`,
+but DRF serializers do not call model `clean()` automatically.
+
+Companies are read-only so account association and fiscal identity cannot be
+changed through this API. Admin/shell validation can still be checked with
+`Entreprise.full_clean()`.
+
+Automated API checks currently verify: anonymous expedition list -> 401;
+company POST -> 405; carrier expedition POST -> 403; shipper POST -> 201 and
+server-assigned company; invalid vehicle capacity -> 400; valid offer -> 201;
+duplicate offer -> 400; shipper access to offers on its expedition; and
+authenticated cross-company expedition/vehicle reads. Run all checks with
+`uv run python manage.py test`.
 
 ### API validation and security
 

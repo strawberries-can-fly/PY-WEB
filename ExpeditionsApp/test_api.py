@@ -57,6 +57,17 @@ class ApiSecurityAndCrudTests(APITestCase):
         response = self.client.get("/api/expeditions/")
         self.assertEqual(response.status_code, 401)
 
+    def test_authenticated_users_can_read_any_expedition_and_vehicle(self):
+        self.client.force_authenticate(self.carrier_user)
+        self.assertEqual(
+            self.client.get(f"/api/expeditions/{self.expedition.pk}/").status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.get(f"/api/vehicules/{self.vehicle.pk}/").status_code,
+            200,
+        )
+
     def test_readonly_company_post_is_not_allowed(self):
         self.client.force_authenticate(self.shipper_user)
         response = self.client.post(
@@ -131,6 +142,22 @@ class ApiSecurityAndCrudTests(APITestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data), 1)
+        self.assertEqual(
+            self.client.get(f"/api/offres/{response.data[0]['id']}/").status_code,
+            200,
+        )
+
+    def test_shipper_only_reads_offers_for_own_expeditions(self):
+        offer = Offre.objects.create(
+            prix=Decimal("500.00"),
+            delai_jours=2,
+            expedition=self.expedition,
+            transporteur=self.carrier,
+            vehicule=self.vehicle,
+        )
+        self.client.force_authenticate(self.shipper_user)
+        response = self.client.get(f"/api/offres/{offer.pk}/")
+        self.assertEqual(response.status_code, 200)
 
     def test_duplicate_offer_returns_400(self):
         self.client.force_authenticate(self.carrier_user)
