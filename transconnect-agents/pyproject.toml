@@ -1,0 +1,10 @@
+[project]
+name = "transconnect-agents"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "a2a-sdk[http-server]>=1.4,<2",
+    "mcp>=2.3,<3",
+    "python-dotenv>=1.2.4",
+    "uvicorn>=0.58.0",
+]
