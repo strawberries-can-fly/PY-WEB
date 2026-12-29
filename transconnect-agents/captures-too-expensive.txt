@@ -1,0 +1,6 @@
+Agent contacte : Agent Sahel Transport
+  tache d042c978 creee : TASK_STATE_SUBMITTED
+  TASK_STATE_WORKING           Etude de l'expedition EXP-26-00011...
+  TASK_STATE_INPUT_REQUIRED    Devis Sahel Transport : 188.0 TND, livraison en 2 jours (123 TUN 4567). Acceptez-vous ? (oui/non)
+Decision du chargeur (188.0 TND, budget 50.0 TND) : non
+  TASK_STATE_CANCELED          Devis refuse : aucune offre deposee.

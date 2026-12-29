@@ -1,0 +1,8 @@
+Agent contacte : Agent Sahel Transport
+  tache 9475c5ad creee : TASK_STATE_SUBMITTED
+  TASK_STATE_WORKING           Etude de l'expedition EXP-26-00011...
+  TASK_STATE_INPUT_REQUIRED    Devis Sahel Transport : 188.0 TND, livraison en 2 jours (123 TUN 4567). Acceptez-vous ? (oui/non)
+Decision du chargeur (188.0 TND, budget 300.0 TND) : oui
+  TASK_STATE_WORKING           Depot de l'offre sur TransConnect...
+  artefact � offre � : {'delai_jours': 2.0, 'vehicule': 3.0, 'created_at': '2026-12-29T18:22:42.400936Z', 'date_proposition': '2026-12-29', 'transporteur': 4.0, 'statut': 'proposee', 'id': 7.0, 'expedition': 7.0, 'prix': '188.000', 'updated_at': '2026-12-29T18:22:42.400966Z'}
+  TASK_STATE_COMPLETED         Offre deposee sur TransConnect pour EXP-26-00011.

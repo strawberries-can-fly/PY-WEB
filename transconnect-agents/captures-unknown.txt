@@ -1,0 +1,4 @@
+Agent contacte : Agent Sahel Transport
+  tache 4a1c2cba creee : TASK_STATE_SUBMITTED
+  TASK_STATE_WORKING           Etude de l'expedition EXP-26-09999...
+  TASK_STATE_REJECTED          Aucune expedition publiee EXP-26-09999.

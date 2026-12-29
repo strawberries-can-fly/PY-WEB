@@ -1,0 +1,4 @@
+Agent contacte : Agent Sahel Transport
+  tache 6c700db7 creee : TASK_STATE_SUBMITTED
+  TASK_STATE_WORKING           Etude de l'expedition EXP-26-00012...
+  TASK_STATE_REJECTED          Aucun vehicule disponible pour 30000.00 kg.

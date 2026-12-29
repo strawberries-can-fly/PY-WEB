@@ -65,6 +65,31 @@ uv run python agent_chargeur_multi.py EXP-26-00009 --budget 900 `
    which prevents invalid requests from reaching task handling and applies the
    check to every `/a2a` operation.
 
+## Part 1 understanding questions
+
+1. The transport agent receives only the JWT refresh/access token for the
+   transporter's account. The password is used once by the operator to obtain
+   the JWT pair and is never sent to or stored by the agent process.
+2. In-memory `devis_en_attente` is lost when the transport agent restarts. A task
+   remains only with a persistent task store and saved pending quote metadata.
+3. Replace `lire_reference()` with text/NLP extraction, validate the returned
+   reference against `EXP-\d{2}-\d{5}`, and keep the same A2A protocol.
+4. If Django becomes unavailable while the agent deposits an offer, the MCP call
+   fails and the transport task ends `TASK_STATE_FAILED` through the
+   `httpx2.HTTPError`/tool-error handling.
+
+## A2A JSON-RPC capture
+
+`demande.json` contains the structured request for
+`EXP-26-00006`. Send it with:
+
+```powershell
+curl.exe -X POST http://127.0.0.1:9101/a2a `
+  -H "Content-Type: application/json" `
+  -H "A2A-Version: 1.0" `
+  --data-binary "@demande.json"
+```
+
 ## Live verification
 
 - Carrier agent card: `200`
@@ -75,3 +100,13 @@ uv run python agent_chargeur_multi.py EXP-26-00009 --budget 900 `
   Sahel canceled, Cap Bon completed
 - No-budget `EXP-26-00010`, budget 100: both bids exceeded budget,
   both tasks canceled, no carrier retained
+
+## Five required terminal captures
+
+| Scenario | Final state | Capture |
+| --- | --- | --- |
+| Accepted quote | Completed with offer artifact | [accepted](captures-accepted.txt) |
+| Quote above budget | Canceled | [too expensive](captures-too-expensive.txt) |
+| Same expedition twice | Failed duplicate proposal | [duplicate](captures-duplicate.txt) |
+| Unknown expedition | Rejected | [unknown](captures-unknown.txt) |
+| Fleet too small | Rejected | [small fleet](captures-small-fleet.txt) |
