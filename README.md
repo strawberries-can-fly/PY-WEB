@@ -137,6 +137,41 @@ npx @modelcontextprotocol/inspector --cli http://127.0.0.1:8000/mcp --transport 
 npx @modelcontextprotocol/inspector --cli http://127.0.0.1:8000/mcp --transport http --method tools/call --tool-name mes_vehicules
 ```
 
+### MCP test tables
+
+| Section | Action | Expected | Observed |
+| --- | --- | --- | --- |
+| IV | Connect and list Tools | One public search tool, read-only badge, field descriptions | Authenticated Inspector tools/list returned all registered tools and read-only annotations |
+| IV | `ville_depart=Sfax` | Published expeditions from Sfax | Implemented with exact case-insensitive filtering |
+| IV | `ville_depart=sfax` | Same result as Sfax | Implemented with `iexact` |
+| IV | `poids_max_kg=-5` | Validation error before Python code runs | Pydantic `gt=0` schema constraint |
+| IV | Past `date_max` | Empty list | Date range filter implemented |
+| IV | Stop Uvicorn | Connection error | Server endpoint unavailable when stopped |
+| V | Read published expedition | JSON plus `nombre_offres` | Implemented |
+| V | Unknown reference | Resource not found error | Implemented |
+| V | Execute carrier prompt | Prompt text contains supplied values | Implemented |
+| VI | No Authorization header | 401 | Verified |
+| VI | Refresh token instead of access token | 401 | SimpleJWT access-token verifier |
+| VI | Carrier `mes_vehicules` | Only owned vehicles | Verified with Sahel |
+| VI | Shipper `mes_vehicules` | Carrier-role error | Role guard implemented |
+| VI | Valid `proposer_offre` | Offer created for authenticated carrier | Verified live |
+| VI | Foreign vehicle | Readable clean() error | Model ownership validation |
+| VI | `prix_tnd=0` | Readable validator error | `Offre.prix` validator |
+| VI | Duplicate proposal | Duplicate proposal rejected | Unique constraint and model clean |
+| VI | Browsable API offers | MCP-created offer is visible | Shared Django database |
+| VII | Carrier changes foreign vehicle | `Vehicule introuvable` | Owned-object query |
+| IX | Shipper B reads shipper A offers | `Expedition introuvable` | Owner-filtered live MCP check |
+| IX | Carrier withdraws foreign offer | `Offre introuvable` | Owner and proposed-status filter |
+
+### MCP architecture report
+
+The REST API exposes platform resources to applications. MCP exposes selected
+tools, resources, and prompts to assistants. Both share Django models, database
+state, serializers, `clean()` rules, and JWT identity. MCP never accepts
+`entreprise_id`; the server derives the company from the JWT subject.
+`read_only_hint` and `destructive_hint` guide client confirmation, but do not
+authorize operations or replace server-side authentication and ownership checks.
+
 `read_only_hint` and `destructive_hint` are client hints, not authorization
 mechanisms. The server enforces authentication and object ownership.
 
