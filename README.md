@@ -92,6 +92,54 @@ Automated API outcomes (`ExpeditionsApp.test_api`):
 
 Run all checks with `uv run python manage.py test`.
 
+## Serveur MCP
+
+The Jalon 3 server is exposed by Uvicorn from `config.asgi:application`:
+
+```powershell
+uv run uvicorn config.asgi:application --reload
+```
+
+| Primitive | Name | Access | Purpose |
+| --- | --- | --- | --- |
+| Tool | `rechercher_expeditions` | Public read-only | Search published expeditions |
+| Resource | `transconnect://expeditions/{reference}` | Public | Read a published expedition and offer count |
+| Prompt | `trajets_compatibles` | User-selected | Prepare a compatible-route request |
+| Tool | `mes_vehicules` | Carrier | List the carrier's vehicles |
+| Tool | `proposer_offre` | Carrier write | Create an offer server-side for the authenticated carrier |
+| Tool | `changer_disponibilite` | Carrier write | Change only an owned vehicle |
+| Tool | `publier_expedition` | Shipper write | Publish an expedition for the authenticated shipper |
+| Tool | `mes_expeditions` | Shipper read-only | List owned expeditions |
+| Tool | `offres_recues` | Shipper read-only | List offers for an owned expedition |
+| Tool | `retirer_offre` | Carrier destructive | Withdraw an owned proposed offer |
+| Tool | `accepter_offre` | Shipper destructive | Accept an offer owned by the shipper |
+| Prompt | `comparer_offres` | User-selected | Compare offers without accepting |
+| Resource | `transconnect://entreprises/moi` | Authenticated | Return the connected company |
+
+MCP uses the existing SimpleJWT access token. No tool accepts `entreprise_id`;
+the company is derived from the JWT subject. Owner-filtered tools use the
+authenticated company in their database queries. DRF serializers and model
+`clean()` rules remain the source of validation.
+
+Verified behavior:
+
+- MCP no-token POST: `401 Unauthorized`
+- OAuth protected-resource discovery: `200`
+- Authenticated Sahel connection: company and vehicles returned
+- Accepted A2A quote: offer created for Sahel through `proposer_offre`
+- MCP and Django REST share the same database and business rules
+
+### MCP --cli examples
+
+```powershell
+npx @modelcontextprotocol/inspector --cli http://127.0.0.1:8000/mcp --transport http --method tools/list
+npx @modelcontextprotocol/inspector --cli http://127.0.0.1:8000/mcp --transport http --method tools/call --tool-name rechercher_expeditions --tool-arg ville_depart=Sfax
+npx @modelcontextprotocol/inspector --cli http://127.0.0.1:8000/mcp --transport http --method tools/call --tool-name mes_vehicules
+```
+
+`read_only_hint` and `destructive_hint` are client hints, not authorization
+mechanisms. The server enforces authentication and object ownership.
+
 ### API validation and security
 
 - Model field validators and Django `clean()` rules are reused through `ModelCleanMixin`.

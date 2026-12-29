@@ -7,5 +7,12 @@ dependencies = [
     "django-filter>=26.2",
     "djangorestframework>=3.18.3",
     "djangorestframework-simplejwt>=5.5.1",
+    "mcp>=2.3,<3",
     "python-dotenv>=1.2.4",
+    "uvicorn>=0.58.0",
+]
+
+[tool.uv.workspace]
+members = [
+    "transconnect-agents",
 ]
